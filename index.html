@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://bruno-marques-ch.github.io/">
 <meta property="og:image" content="https://bruno-marques-ch.github.io/img/og-image.jpg">
 <meta property="og:locale" content="de_CH">
-<meta name="theme-color" content="#f6f5f2">
+<meta name="theme-color" content="#15334b">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -37,7 +37,8 @@
     --muted: #5d5b56;
     --line: #e3e0d9;
     --accent: #1f5f8b;
-    --tag: #eef3f7;
+    --navy: #15334b;
+    --band-alt: #f3f1ec;
     --pad: 32px;
   }
   * { box-sizing: border-box; }
@@ -58,38 +59,51 @@
   .skip:focus { left: 16px; top: 16px; background: #fff; padding: 8px 12px; z-index: 10; }
 
   /* Kopf */
-  header.top { padding: 72px 0 48px; }
+  header.top { padding: 72px 0 52px; background: var(--navy); color: #fff; }
+  header.top a { color: #fff; }
   header.top h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
-  header.top .lead { font-size: 1.25rem; color: var(--muted); margin: 0 0 20px; max-width: 40ch; }
+  header.top .lead { font-size: 1.25rem; color: #c8d6e2; margin: 0 0 20px; max-width: 40ch; }
   header.top .intro { margin: 0 0 24px; }
   ul.strengths { list-style: none; padding: 0; margin: 0 0 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; max-width: 640px; }
   ul.strengths li { display: flex; gap: 10px; align-items: baseline; font-weight: 600; }
-  ul.strengths li::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--accent); transform: translateY(-2px); }
+  ul.strengths li::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: #7fc4ef; transform: translateY(-2px); }
   nav.jump { display: flex; flex-wrap: wrap; gap: 8px; }
   nav.jump a {
-    text-decoration: none; color: var(--text); background: #fff;
-    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 0.95rem;
+    text-decoration: none; color: #fff; background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 6px 14px; font-size: 0.95rem;
   }
-  nav.jump a:hover { border-color: var(--accent); color: var(--accent); }
+  nav.jump a:hover { background: #fff; color: var(--navy); }
+  header.top :focus-visible { outline-color: #7fc4ef; }
 
   /* Projekte als Bänder von Rand zu Rand */
   section.project { padding: 64px 0; scroll-margin-top: 0; }
   section.project:nth-of-type(odd) { background: var(--band); }
-  section.project:nth-of-type(even) { background: var(--bg); }
-  .num { font-size: 0.85rem; font-weight: 600; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
-  section h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); line-height: 1.25; margin: 0 0 20px; letter-spacing: -0.01em; max-width: 30ch; }
-  section h3 { font-size: 1rem; margin: 20px 0 6px; }
+  section.project:nth-of-type(even) { background: var(--band-alt); }
+  section.project { --acc: #1f5f8b; --acc-soft: #e3edf5; border-top: 4px solid var(--acc); }
+  section.project[data-accent="terracota"] { --acc: #9a3f1c; --acc-soft: #f7e8df; }
+  section.project[data-accent="verde"]     { --acc: #2c6636; --acc-soft: #e2efe4; }
+  section.project[data-accent="ameixa"]    { --acc: #763862; --acc-soft: #f3e5ee; }
+  .num { display: inline-block; font-size: 0.78rem; font-weight: 700; color: #fff; background: var(--acc); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; padding: 4px 10px; border-radius: 6px; justify-self: start; }
+  section h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); line-height: 1.25; margin: 0 0 24px; letter-spacing: -0.01em; max-width: 30ch; }
+  section h3 {
+    font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--acc);
+    margin: 24px 0 8px; display: flex; align-items: center; gap: 10px;
+  }
+  section h3::after { content: ""; flex: 1; height: 1px; background: var(--acc); opacity: .25; max-width: 120px; }
+  section .text > h3:first-child { margin-top: 0; }
+  section li::marker { color: var(--acc); }
   section p, section ul { margin: 0 0 8px; }
   section ul { padding-left: 1.2em; }
   section li { margin: 0 0 4px; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 18px; }
   .tools { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0 !important; margin: 0 !important; }
-  .tools li { background: var(--tag); color: #173f5c; border-radius: 6px; padding: 3px 10px; font-size: .9rem; margin: 0; }
-  .status { font-size: .92rem; color: var(--muted); margin: 0 !important; }
-  .note { margin-top: 20px; padding: 14px 18px; border-left: 3px solid var(--accent); background: rgba(31, 95, 139, .06); border-radius: 0 8px 8px 0; }
+  .tools li { background: var(--acc-soft); color: var(--acc); font-weight: 600; border: 1px solid color-mix(in srgb, var(--acc) 22%, transparent); border-radius: 999px; padding: 3px 12px; font-size: .85rem; margin: 0; }
+  .status { font-size: .9rem; color: var(--muted); margin: 0 !important; display: inline-flex; align-items: flex-start; gap: 8px; }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #c58a1a; flex: 0 0 8px; margin-top: .5em; }
+  .note { margin-top: 24px; padding: 16px 18px; border-left: 4px solid var(--acc); background: var(--acc-soft); border-radius: 0 8px 8px 0; }
   .note h3 { margin-top: 0; }
-  .demo-link { display: inline-block; margin-top: 14px; font-weight: 600; text-decoration: none; background: var(--accent); color: #fff; padding: 9px 16px; border-radius: 8px; }
-  .demo-link:hover { background: #174a6c; }
+  .demo-link { display: inline-block; margin-top: 16px; font-weight: 600; text-decoration: none; background: var(--acc); color: #fff; padding: 10px 18px; border-radius: 8px; }
+  .demo-link:hover { filter: brightness(.88); }
 
   /* Galerie zum Wischen */
   .gallery { margin-top: 32px; }
@@ -121,7 +135,8 @@
     width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
     font-size: 1.2rem; line-height: 1; cursor: pointer; color: var(--text);
   }
-  .gnav button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .gnav button:hover:not(:disabled) { border-color: var(--acc); color: var(--acc); }
+  .gnav button:not(:disabled) { border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); color: var(--acc); }
   .gnav button:disabled { opacity: .35; cursor: default; }
   .gnav .count { font-size: .9rem; color: var(--muted); min-width: 3.5em; text-align: center; font-variant-numeric: tabular-nums; }
 
@@ -174,7 +189,7 @@
 
 <main id="projekte">
 
-  <section class="project" id="wordpress">
+  <section class="project" id="wordpress" data-accent="azul">
     <div class="wrap">
       <p class="num">Projekt 1</p>
       <h2>Rezept-Plattform mit Mitgliederbereich: Umzug von Wix zu WordPress</h2>
@@ -217,7 +232,7 @@
     </div>
   </section>
 
-  <section class="project" id="katalog">
+  <section class="project" id="katalog" data-accent="terracota">
     <div class="wrap">
       <p class="num">Projekt 2</p>
       <h2>Rezept-Katalog als Web-Anwendung</h2>
@@ -254,7 +269,7 @@
     </div>
   </section>
 
-  <section class="project" id="snackbox">
+  <section class="project" id="snackbox" data-accent="verde">
     <div class="wrap">
       <p class="num">Projekt 3</p>
       <h2>Snack-Kasse fürs Büro (Demo)</h2>
@@ -295,7 +310,7 @@
     </div>
   </section>
 
-  <section class="project" id="app">
+  <section class="project" id="app" data-accent="ameixa">
     <div class="wrap">
       <p class="num">Projekt 4</p>
       <h2>Ernährungs-App nach Lebensphase</h2>
