@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bruno Marques | Websites, Automationen und Anwendungen</title>
+<meta name="description" content="Projekte von Bruno Marques: Mitgliederbereich mit WordPress und Mailchimp, Rezept-Katalog mit React und Supabase, Büro-Demo und Flutter-App.">
+<link rel="canonical" href="https://bruno-marques-ch.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bruno Marques | Websites, Automationen und Anwendungen">
+<meta property="og:description" content="Vier Projekte, die ich selbst aufgebaut habe: was die Ausgangslage war, was ich gemacht habe und mit welchen Werkzeugen.">
+<meta property="og:url" content="https://bruno-marques-ch.github.io/">
+<meta property="og:image" content="https://bruno-marques-ch.github.io/img/og-image.jpg">
+<meta property="og:locale" content="de_CH">
+<meta name="theme-color" content="#f6f5f2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "https://bruno-marques-ch.github.io/",
+  "inLanguage": "de-CH",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Bruno Marques",
+    "url": "https://bruno-marques-ch.github.io/",
+    "email": "mailto:bruno-marques-15@hotmail.com",
+    "knowsAbout": ["WordPress", "Mailchimp", "Zapier", "Stripe", "React", "TypeScript", "Supabase", "Flutter", "HTML", "CSS", "JavaScript"]
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --text: #1d1d1b;
+    --muted: #5d5b56;
+    --line: #e3e0d9;
+    --accent: #1f5f8b;
+    --tag: #eef3f7;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 16px; background: var(--card); padding: 8px 12px; z-index: 10; }
+
+  header.top { padding: 72px 0 40px; }
+  header.top h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  header.top .lead { font-size: 1.25rem; color: var(--muted); margin: 0 0 24px; max-width: 40ch; }
+  header.top .intro { max-width: 62ch; margin: 0 0 28px; }
+  nav.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.jump a {
+    text-decoration: none; color: var(--text); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 0.95rem;
+  }
+  nav.jump a:hover { border-color: var(--accent); color: var(--accent); }
+
+  main { padding-bottom: 40px; }
+  article.project {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 36px; margin: 0 0 32px; box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 8px 24px rgba(0,0,0,.04);
+    scroll-margin-top: 24px;
+  }
+  .num { font-size: 0.85rem; font-weight: 600; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+  article h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); line-height: 1.25; margin: 0 0 20px; letter-spacing: -0.01em; }
+  article h3 { font-size: 1rem; margin: 20px 0 6px; }
+  article p, article ul { margin: 0 0 8px; max-width: 70ch; }
+  article ul { padding-left: 1.2em; }
+  article li { margin: 0 0 4px; }
+  .status { display: inline-block; font-size: .9rem; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 4px 10px; margin-top: 8px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0 !important; margin: 4px 0 0 !important; }
+  .tools li { background: var(--tag); color: #173f5c; border-radius: 6px; padding: 3px 10px; font-size: .9rem; margin: 0; }
+
+  .shots { display: grid; gap: 16px; margin-top: 28px; grid-template-columns: 1fr; align-items: start; }
+  .shots.with-phone { grid-template-columns: minmax(0, 1fr) 220px; }
+  .shots.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  figure { margin: 0; }
+  figure a { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+  figure img { display: block; width: 100%; height: auto; }
+  figure.phone img { max-height: 470px; object-fit: cover; object-position: top; }
+  figcaption { font-size: .88rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .stack { display: grid; gap: 16px; }
+
+  footer.contact { border-top: 1px solid var(--line); padding: 40px 0 64px; }
+  footer.contact h2 { font-size: 1.4rem; margin: 0 0 8px; }
+  footer.contact p { margin: 0 0 6px; }
+  footer.contact .small { color: var(--muted); font-size: .9rem; margin-top: 18px; }
+
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    header.top { padding: 48px 0 28px; }
+    article.project { padding: 24px 20px; }
+    .shots.with-phone, .shots.three { grid-template-columns: 1fr; }
+    figure.phone { max-width: 260px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#projekte">Zu den Projekten springen</a>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Bruno Marques</h1>
+    <p class="lead">Websites, Automationen und Anwendungen, die ich selbst aufgebaut habe</p>
+    <p class="intro">Seit 2020 baue ich nebenberuflich digitale Projekte: zuerst für den Rezept-Blog meiner Frau, später für eigene Anwendungen. Ich lerne, indem ich Probleme löse, teste und dokumentiere. Für das Programmieren nutze ich KI-Werkzeuge; die Planung, das Testen, die Fehlersuche und den Betrieb mache ich selbst.</p>
+    <nav class="jump" aria-label="Projekte">
+      <a href="#wordpress">Mitgliederbereich</a>
+      <a href="#katalog">Rezept-Katalog</a>
+      <a href="#snackbox">Snack-Kasse</a>
+      <a href="#app">Ernährungs-App</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+  </header>
+
+  <main id="projekte">
+
+    <article class="project" id="wordpress">
+      <p class="num">Projekt 1</p>
+      <h2>Rezept-Plattform mit Mitgliederbereich: Umzug von Wix zu WordPress</h2>
+      <h3>Ausgangslage</h3>
+      <p>Ein Rezept-Blog auf Wix sollte zu einer Plattform mit bezahlten Mitgliedschaften werden. Was bei Wix eingebaut war, fehlte bei WordPress.</p>
+      <h3>Was ich gemacht habe</h3>
+      <ul>
+        <li>Mitgliederbereich mit Zugriffsrechten aufgebaut</li>
+        <li>Zahlungen über Stripe angebunden: Nach einer Zahlung vergibt das System automatisch einen Tag, der Mailchimp und WordPress synchronisiert und den Zugang freigibt (WP Fusion)</li>
+        <li>schon vorher auf Wix: Der Kauf eines Plans hat über Zapier automatisch einen Tag in Mailchimp gesetzt</li>
+        <li>über 300 Rezepte aus Wix übernommen; die unstrukturierten Daten habe ich mit KI-Hilfe in Zutaten, Schritte und Portionen gegliedert und importiert</li>
+        <li>alles mit kostenlosen Plugins, Betrieb und Pflege seit fast drei Jahren</li>
+      </ul>
+      <h3>Werkzeuge</h3>
+      <ul class="tools">
+        <li>WordPress</li><li>Simple Membership</li><li>WP Fusion</li><li>Stripe</li><li>Mailchimp</li><li>Zapier</li><li>WP Recipe Maker</li><li>WP All Import</li>
+      </ul>
+      <h3>Was ich gelernt habe</h3>
+      <p>Systeme sauber verbinden, Fehler in Abläufen finden, die über mehrere Dienste gehen, und eine Seite im laufenden Betrieb sicher halten.</p>
+      <div class="shots three">
+        <figure>
+          <a href="img/wp-fusion-sync.webp"><img src="img/wp-fusion-sync.webp" width="1080" height="715" loading="lazy" alt="WP Fusion in WordPress: neue Benutzer werden als Kontakte in Mailchimp angelegt, Profiländerungen und Tags werden synchronisiert."></a>
+          <figcaption>WordPress und Mailchimp: Kontakte anlegen und Tags beim Login abgleichen.</figcaption>
+        </figure>
+        <div class="stack">
+          <figure>
+            <a href="img/wp-fusion-acesso.webp"><img src="img/wp-fusion-acesso.webp" width="1080" height="430" loading="lazy" alt="WP Fusion Zugriffskontrolle: Inhalte sind eingeschränkt, nach dem Login kehrt man zur gesperrten Seite zurück."></a>
+            <figcaption>Zugriffskontrolle für die Inhalte der Mitglieder.</figcaption>
+          </figure>
+          <figure>
+            <a href="img/zapier-wix-mailchimp.webp"><img src="img/zapier-wix-mailchimp.webp" width="500" height="295" loading="lazy" alt="Zapier-Ablauf: Kauf eines Plans in Wix fügt den Kontakt in Mailchimp einem Tag hinzu."></a>
+            <figcaption>Frühere Lösung auf Wix: Plan gekauft, Tag in Mailchimp gesetzt.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="project" id="katalog">
+      <p class="num">Projekt 2</p>
+      <h2>Rezept-Katalog als Web-Anwendung</h2>
+      <h3>Ausgangslage</h3>
+      <p>Wenn die bezahlte Mitgliederseite ausläuft, sollen die Rezepte als kostenlose Version weiterleben, schneller und moderner als im alten Blog.</p>
+      <h3>Was ich gemacht habe</h3>
+      <ul>
+        <li>Suche und Filter, Favoriten, Wochenplan und Einkaufsliste</li>
+        <li>Datenbank und Benutzerkonten mit Supabase</li>
+      </ul>
+      <h3>Werkzeuge</h3>
+      <ul class="tools"><li>React</li><li>TypeScript</li><li>Supabase</li></ul>
+      <p class="status">Stand: lokal umgesetzt, noch nicht online.</p>
+      <div class="shots with-phone">
+        <div class="stack">
+          <figure>
+            <a href="img/rezepte-katalog.webp"><img src="img/rezepte-katalog.webp" width="1200" height="750" loading="lazy" alt="Rezept-Katalog mit Suchfeld, Kategorien und Filtern wie glutenfrei oder vegan."></a>
+            <figcaption>Katalog mit Suche und Filtern.</figcaption>
+          </figure>
+          <figure>
+            <a href="img/rezepte-wochenplan.webp"><img src="img/rezepte-wochenplan.webp" width="1200" height="750" loading="lazy" alt="Wochenplan mit Rezepten pro Tag."></a>
+            <figcaption>Wochenplan.</figcaption>
+          </figure>
+        </div>
+        <figure class="phone">
+          <a href="img/rezepte-einkauf-handy.webp"><img src="img/rezepte-einkauf-handy.webp" width="780" height="1688" loading="lazy" alt="Einkaufsliste auf dem Handy."></a>
+          <figcaption>Einkaufsliste auf dem Handy.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="project" id="snackbox">
+      <p class="num">Projekt 3</p>
+      <h2>Snack-Kasse fürs Büro (Demo)</h2>
+      <h3>Ausgangslage</h3>
+      <p>Snacks und Getränke im Büro werden auf Vertrauensbasis bezahlt. Ohne Werkzeug muss jemand den Konsum notieren, am Monatsende abrechnen und merken, was nachgekauft werden muss.</p>
+      <h3>Was ich gemacht habe</h3>
+      <ul>
+        <li>Erfassung mit zwei Fingertipps: Name und Produkt, ohne Benutzerkonten</li>
+        <li>Hinweis, wenn ein Produkt knapp wird</li>
+        <li>Monatsübersicht pro Person mit Export als CSV</li>
+        <li>Verwaltungsbereich mit PIN für Kasse, Zahlungen und Einkaufsliste</li>
+      </ul>
+      <h3>Werkzeuge</h3>
+      <ul class="tools"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Google Sheets</li><li>Google Apps Script</li></ul>
+      <h3>Hinweis zur Sicherheit</h3>
+      <p>Das Original speichert die Daten in Google Sheets und ruft dafür direkt ein Google Apps Script auf. Der Schutz ist bewusst einfach gehalten: ein gemeinsamer Schlüssel im Browser und eine PIN für den Verwaltungsbereich. Das genügt für ein kleines Team und unkritische Daten, nicht für mehr. Für einen breiteren Einsatz bräuchte es eine Anmeldung pro Person und Prüfungen auf dem Server statt im Browser.</p>
+      <p>Die Demo ist deshalb vom Original getrennt: Sie läuft nur im Browser mit erfundenen Daten, weil jeder direkte Aufruf der Schnittstelle die echten Daten in der Tabelle verändern würde.</p>
+      <p class="status">Stand: Demo mit erfundenen Daten. <a href="snackbox/">Demo öffnen</a> (PIN für den Verwaltungsbereich: 1234)</p>
+      <div class="shots with-phone">
+        <figure>
+          <a href="img/snackbox-dashboard.webp"><img src="img/snackbox-dashboard.webp" width="1200" height="750" loading="lazy" alt="Dashboard der Snack-Kasse mit Monatssumme, Einträgen pro Person, Warnung bei tiefem Lagerstand und CSV-Export."></a>
+          <figcaption>Übersicht für die Verwaltung, mit Warnung bei tiefem Lagerstand.</figcaption>
+        </figure>
+        <figure class="phone">
+          <a href="img/snackbox-erfassen-handy.webp"><img src="img/snackbox-erfassen-handy.webp" width="780" height="1688" loading="lazy" alt="Erfassung eines Snacks auf dem Handy: Name wählen, Produkt antippen."></a>
+          <figcaption>Erfassen auf dem Handy.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="project" id="app">
+      <p class="num">Projekt 4</p>
+      <h2>Ernährungs-App nach Lebensphase</h2>
+      <h3>Ausgangslage</h3>
+      <p>Viele Ernährungs-Apps behandeln alle gleich. Diese fragt zuerst nach der Lebensphase: Zyklus, Schwangerschaft, Wochenbett, Stillzeit oder Wechseljahre. Mehrere Phasen lassen sich kombinieren.</p>
+      <h3>Was ich gemacht habe</h3>
+      <ul>
+        <li>Vorstellungsseite mit Warteliste und Phasenwahl zum Ausprobieren</li>
+        <li>Grundlage der App mit Anmeldung und ersten Bildschirmen</li>
+        <li>Zugriffsregeln pro Zeile (RLS) in allen Tabellen, weil die App Gesundheitsdaten verarbeitet</li>
+      </ul>
+      <h3>Werkzeuge</h3>
+      <ul class="tools"><li>Flutter (iOS, Android, Web)</li><li>Supabase</li></ul>
+      <p class="status">Stand: in Entwicklung, noch nicht in den App-Stores.</p>
+      <div class="shots with-phone">
+        <figure>
+          <a href="img/app-phasen.webp"><img src="img/app-phasen.webp" width="1200" height="787" loading="lazy" alt="Phasenwahl: Zyklus, schwanger, nach der Geburt, Stillzeit oder Wechseljahre, mit den Änderungen im Plan daneben."></a>
+          <figcaption>Phasenwahl auf der Vorstellungsseite (auf Portugiesisch).</figcaption>
+        </figure>
+        <figure class="phone">
+          <a href="img/app-phasen-handy.webp"><img src="img/app-phasen-handy.webp" width="780" height="2662" loading="lazy" alt="Phasenwahl auf dem Handy mit grossen Karten zum Antippen."></a>
+          <figcaption>Dasselbe auf dem Handy.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+  </main>
+
+  <footer class="contact" id="kontakt">
+    <h2>Kontakt</h2>
+    <p>E-Mail: <a href="mailto:bruno-marques-15@hotmail.com">bruno-marques-15@hotmail.com</a></p>
+    <p class="small">Alle Bildschirmfotos zeigen erfundene Daten oder wurden ohne persönliche Angaben zugeschnitten. Stand: Dezember 2026.</p>
+  </footer>
+</div>
+</body>
+</html>

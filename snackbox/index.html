@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>SnackBox Demo</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5c4d'/%3E%3Cpath d='M17 24h30l-3 24H20zM22 18h20l5 6H17z' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 27v16' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5c4d'/%3E%3Cpath d='M17 24h30l-3 24H20zM22 18h20l5 6H17z' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 27v16' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SnackBox Demo">
+<meta name="theme-color" content="#0a0a0c">
+
+<style>
+  @font-face{font-family:"Figtree";src:url("figtree-latin-wght-normal.woff2") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+  :root{
+    --bg:#0a0a0c;--surface:#131317;--surface2:#1c1c22;--border:#27272f;
+    --accent:#e8382d;--accent2:#ff5648;--text:#f4f3f0;--muted:#8e8e98;
+    --green:#3ecf8e;--red:#ff6b5e;--blue:#5b9cf6;--orange:#f5a623;
+    --radius:10px;--radius-sm:7px;
+    --font-display:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --shadow-card:0 1px 2px rgba(0,0,0,.4);
+    --shadow-pop:0 12px 32px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scrollbar-color:var(--border) transparent;}
+  body{font-family:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;}
+  ::selection{background:rgba(232,56,45,.35);}
+  button{font-family:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+
+  /* NAV: identidade neutra da demonstração pública */
+  .nav{background:var(--surface);border-bottom:1px solid var(--border);border-top:3px solid var(--accent);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100;}
+  .nav-logo{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-.02em;flex-shrink:0;}
+  .brand-mark{width:31px;height:31px;border-radius:9px;background:linear-gradient(145deg,#ff786b,#e6473a);box-shadow:0 7px 18px rgba(255,92,77,.22);position:relative;display:inline-block;flex-shrink:0;}
+  .brand-mark::before{content:'';position:absolute;left:7px;right:7px;top:10px;height:12px;border:2px solid #fff;border-radius:2px 2px 5px 5px;transform:perspective(20px) rotateX(-3deg);}
+  .brand-mark::after{content:'';position:absolute;left:9px;right:9px;top:7px;height:2px;background:#fff;border-radius:2px;box-shadow:0 5px 0 rgba(255,255,255,.38);}
+  .brand-name{color:var(--text);}
+  .brand-demo{font-family:'JetBrains Mono',monospace;font-size:8px;line-height:1;letter-spacing:.12em;color:var(--accent);border:1px solid rgba(255,92,77,.45);border-radius:999px;padding:4px 6px;margin-left:1px;}
+  .nav-tabs{display:flex;gap:2px;}
+  .nav-tab{padding:8px 13px;border-radius:var(--radius-sm);border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:color .15s,background .15s;white-space:nowrap;}
+  .nav-tab:hover{color:var(--text);background:var(--surface2);}
+  .nav-tab.active{background:var(--accent);color:#fff;font-weight:600;}
+  .nav-tab.admin-only{display:none;}
+  .admin-mode .nav-tab.admin-only{display:inline-block;}
+  .btn-lock{display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.02em;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;flex-shrink:0;}
+  .btn-lock:hover{border-color:var(--accent);color:var(--text);}
+  .admin-mode .btn-lock{background:rgba(232,56,45,.14);border-color:var(--accent);color:var(--accent2);}
+  .btn-hamburger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:40px;height:40px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;cursor:pointer;flex-shrink:0;}
+  .btn-hamburger span{display:block;width:18px;height:2px;background:var(--muted);border-radius:2px;transition:transform .2s,opacity .2s;}
+  .btn-hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .btn-hamburger.open span:nth-child(2){opacity:0;}
+  .btn-hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+  /* DRAWER */
+  .drawer-overlay{display:none;position:fixed;inset:0;background:rgba(5,5,7,.7);backdrop-filter:blur(2px);z-index:150;}
+  .drawer-overlay.open{display:block;}
+  .drawer{position:fixed;top:58px;right:0;bottom:0;width:250px;background:var(--surface);border-left:1px solid var(--border);z-index:151;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column;padding:16px;gap:3px;overflow-y:auto;}
+  .drawer.open{transform:translateX(0);}
+  .drawer-item{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:var(--radius);border:none;background:transparent;color:var(--muted);font-size:15px;font-weight:500;cursor:pointer;text-align:left;transition:background .15s,color .15s;width:100%;}
+  .drawer-item:hover{background:var(--surface2);color:var(--text);}
+  .drawer-item.active{background:rgba(232,56,45,.14);color:var(--accent2);font-weight:600;box-shadow:inset 3px 0 0 var(--accent);}
+  .di-icon{font-size:18px;width:24px;text-align:center;}
+  .drawer-divider{height:1px;background:var(--border);margin:8px 0;}
+  .drawer-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;padding:8px 15px 4px;font-weight:600;}
+  .drawer-logout{margin-top:auto;padding:12px 16px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--red);font-size:14px;font-weight:600;cursor:pointer;text-align:center;width:100%;transition:background .15s,border-color .15s;}
+  .drawer-logout:hover{background:rgba(255,107,94,.1);border-color:var(--red);}
+
+  /* LOADING OVERLAY */
+  .loading-overlay{position:fixed;inset:0;background:rgba(10,10,12,.88);backdrop-filter:blur(3px);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+  .loading-overlay.hidden{display:none;}
+  .spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-text{font-size:13px;color:var(--muted);letter-spacing:.03em;}
+
+  /* VIEWS */
+  .view{display:none;padding:30px 20px 60px;max-width:960px;margin:0 auto;}
+  .view.active{display:block;animation:viewIn .25s ease;}
+  @keyframes viewIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  /* REGISTER */
+  .register-header{text-align:center;margin-bottom:30px;}
+  .register-header h1{font-family:var(--font-display);font-size:27px;font-weight:700;margin-bottom:8px;letter-spacing:-.01em;}
+  .register-header p{color:var(--muted);font-size:14px;}
+  .register-header .emoji{font-size:44px;display:block;margin-bottom:14px;}
+  .step{display:none;}.step.active{display:block;animation:viewIn .2s ease;}
+  .step-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;}
+
+  .name-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-bottom:20px;}
+  .name-btn{padding:15px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s,transform .12s;text-align:center;box-shadow:var(--shadow-card);}
+  .name-btn:hover{border-color:var(--accent);background:var(--surface2);transform:translateY(-1px);}
+  .name-btn.selected{border-color:var(--accent);background:rgba(232,56,45,.12);color:var(--accent2);font-weight:600;}
+
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin-bottom:20px;}
+  .product-btn{padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s,transform .12s;text-align:left;display:flex;flex-direction:column;gap:5px;position:relative;box-shadow:var(--shadow-card);}
+  .product-btn:hover{border-color:var(--accent);background:var(--surface2);transform:translateY(-1px);}
+  .product-btn.out-of-stock{opacity:.38;cursor:not-allowed;pointer-events:none;}
+  .product-btn.low-stock{border-color:var(--orange);}
+  .p-name{font-size:13px;font-weight:600;line-height:1.35;}
+  .p-cat{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:600;}
+  .p-price{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums;}
+  .p-stock{font-size:10px;margin-top:1px;font-weight:500;}
+  .p-stock.ok{color:var(--green);}.p-stock.low{color:var(--orange);}.p-stock.out{color:var(--red);}
+  .out-badge{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:.02em;}
+
+  .cat-filter{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+  .cat-btn{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:color .15s,border-color .15s,background .15s;}
+  .cat-btn:hover{color:var(--text);}
+  .cat-btn.active{background:var(--surface2);color:var(--text);border-color:var(--accent);font-weight:600;}
+
+  .confirm-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;box-shadow:var(--shadow-card);}
+  .confirm-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);}
+  .confirm-row:last-child{border-bottom:none;padding-bottom:0;}
+  .confirm-label{color:var(--muted);font-size:13px;}
+  .confirm-value{font-weight:600;font-size:15px;}
+  .confirm-value.price{font-family:var(--font-display);color:var(--accent2);font-size:21px;font-variant-numeric:tabular-nums;}
+
+  .btn{padding:13px 24px;border-radius:var(--radius);border:none;font-size:14px;font-weight:600;letter-spacing:.01em;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .12s,opacity .15s;}
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 10px rgba(232,56,45,.3);}
+  .btn-primary:hover{background:var(--accent2);}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+  .btn-secondary:hover{background:var(--border);}
+  .btn-danger{background:rgba(255,107,94,.12);color:var(--red);border:1px solid var(--red);}
+  .btn-danger:hover{background:rgba(255,107,94,.22);}
+  .btn-sm{padding:8px 13px;font-size:13px;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+
+  .success-screen{text-align:center;padding:48px 20px;}
+  .success-screen .icon{font-size:64px;margin-bottom:18px;display:block;}
+  .success-screen h2{font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:8px;}
+  .success-screen p{color:var(--muted);margin-bottom:28px;}
+
+  /* DASHBOARD */
+  .section-title{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em;}
+  .section-title::before{content:'';width:5px;height:20px;background:var(--accent);border-radius:2px;flex-shrink:0;}
+  .section-title .badge{background:var(--accent);color:#fff;font-family:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.02em;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:28px;}
+  .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-card);}
+  .kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:8px;}
+  .kpi-value{font-family:var(--font-display);font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .kpi-value.accent{color:var(--accent2);}.kpi-value.green{color:var(--green);}.kpi-value.red{color:var(--red);}
+  .kpi-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px;overflow-x:auto;box-shadow:var(--shadow-card);}
+  table{width:100%;border-collapse:collapse;min-width:380px;}
+  th{background:var(--surface2);padding:11px 14px;text-align:left;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid var(--border);}
+  td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--border);}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:var(--surface2);}
+  .td-price{font-family:var(--font-display);font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums;}
+  .td-name{font-weight:600;}
+  .td-muted{color:var(--muted);font-size:12px;}
+
+  .filter-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center;}
+  .filter-row select{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:9px 12px;font-size:13px;font-family:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;transition:border-color .15s;}
+  .filter-row select:focus{outline:none;border-color:var(--accent);}
+
+  .alert-box{background:rgba(255,107,94,.09);border:1px solid var(--red);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;display:flex;align-items:flex-start;gap:11px;}
+  .alert-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+  .alert-title{font-weight:700;font-size:13px;color:var(--red);margin-bottom:3px;}
+  .alert-items{font-size:12px;color:var(--muted);}
+  .alert-box.warning{background:rgba(245,166,35,.09);border-color:var(--orange);}
+  .alert-box.warning .alert-title{color:var(--orange);}
+
+  .product-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:20px;}
+  .product-admin-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-card);}
+  .product-admin-card.low-border{border-color:var(--orange);}
+  .product-admin-card.out-border{border-color:var(--red);}
+  .pa-name{font-weight:600;font-size:14px;}
+  .pa-row{display:flex;justify-content:space-between;align-items:center;}
+  .pa-cat{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+  .pa-price{font-family:var(--font-display);font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums;}
+  .pa-stock-row{display:flex;align-items:center;gap:8px;}
+  .pa-stock-label{font-size:12px;color:var(--muted);}
+  .stock-ctrl{display:flex;align-items:center;gap:6px;}
+  .stock-btn{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s;}
+  .stock-btn:hover{border-color:var(--accent);}
+  .stock-val{font-family:var(--font-display);font-weight:700;font-size:15px;min-width:30px;text-align:center;font-variant-numeric:tabular-nums;}
+  .stock-val.ok{color:var(--green);}.stock-val.low{color:var(--orange);}.stock-val.out{color:var(--red);}
+  .pa-actions{display:flex;gap:7px;margin-top:2px;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(5,5,7,.78);backdrop-filter:blur(3px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.hidden{display:none;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:var(--radius);padding:26px;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-pop);animation:modalIn .22s cubic-bezier(.2,.8,.3,1);}
+  @keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.98);}to{opacity:1;transform:none;}}
+  .modal h3{font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:5px;}
+  .modal .modal-sub{font-size:12px;color:var(--muted);margin-bottom:18px;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:6px;}
+  .form-group input,.form-group select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:11px 12px;font-size:14px;font-family:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;transition:border-color .15s;}
+  .form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent);}
+  .form-group input[type="password"]{letter-spacing:.2em;font-size:18px;}
+
+  .pin-screen{text-align:center;padding:32px 20px;}
+  .pin-icon{font-size:42px;margin-bottom:14px;display:block;}
+  .pin-screen h2{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:5px;}
+  .pin-screen p{color:var(--muted);font-size:13px;margin-bottom:24px;}
+  .pin-input-wrap{display:flex;gap:10px;justify-content:center;margin-bottom:18px;}
+  .pin-digit{width:52px;height:58px;background:var(--surface2);border:2px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-display);font-size:24px;font-weight:700;text-align:center;transition:border-color .15s;}
+  .pin-digit:focus{outline:none;border-color:var(--accent);}
+  .pin-digit.filled{border-color:var(--accent);}
+  .pin-error{color:var(--red);font-size:12px;margin-bottom:14px;min-height:18px;}
+
+  .settings-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow-card);}
+  .settings-section h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:4px;}
+  .settings-section p{font-size:13px;color:var(--muted);margin-bottom:14px;}
+
+  .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.02em;}
+  .tag-snack{background:rgba(91,156,246,.18);color:var(--blue);}
+  .tag-drink{background:rgba(62,207,142,.16);color:var(--green);}
+  .close-month-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .close-month-box p{color:var(--muted);font-size:12px;max-width:360px;}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--green);color:#08130d;padding:12px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:transform .3s,opacity .3s;box-shadow:var(--shadow-pop);}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .empty-state{text-align:center;padding:40px;color:var(--muted);}
+  .empty-state .es-icon{font-size:34px;margin-bottom:10px;}
+  .empty-state p{font-size:13px;}
+  .divider{height:1px;background:var(--border);margin:24px 0;}
+
+  @media(max-width:680px){
+    .nav-tabs{display:none;}
+    .btn-hamburger{display:flex;}
+    .view{padding:22px 14px 50px;}
+    .name-grid{grid-template-columns:repeat(2,1fr);}
+    .product-grid{grid-template-columns:repeat(2,1fr);}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .product-admin-grid{grid-template-columns:1fr;}
+  }
+
+  /* CANCEL / STORNIERT */
+  .btn-cancel{padding:6px 12px;font-size:12px;border-radius:6px;border:1px solid var(--orange);background:transparent;color:var(--orange);cursor:pointer;font-weight:600;transition:background .15s;}
+  .btn-cancel:hover{background:rgba(245,166,35,.14);}
+  .row-cancelled td{opacity:.45;text-decoration:line-through;}
+  .row-cancelled .td-price{color:var(--muted);}
+  .storniert-section{margin-top:20px;}
+  .storniert-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:4px;user-select:none;transition:background .15s;}
+  .storniert-toggle:hover{background:var(--surface2);}
+  .storniert-toggle .st-label{font-size:14px;font-weight:600;color:var(--muted);}
+  .storniert-toggle .st-count{font-size:12px;background:var(--surface2);padding:2px 8px;border-radius:20px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .storniert-toggle .st-arrow{margin-left:auto;color:var(--muted);transition:transform .2s;}
+  .storniert-toggle.open .st-arrow{transform:rotate(180deg);}
+  .storniert-body{display:none;}
+  .storniert-body.open{display:block;}
+
+  /* EINKAUFSLISTE */
+  .einkauf-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px;box-shadow:var(--shadow-card);}
+  .einkauf-card.reservado{border-color:var(--green);background:rgba(62,207,142,.06);}
+  .einkauf-info{flex:1;}
+  .einkauf-name{font-weight:600;font-size:14px;}
+  .einkauf-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .einkauf-qty-ctrl{display:flex;align-items:center;gap:6px;}
+  .einkauf-qty-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s;}
+  .einkauf-qty-btn:hover{border-color:var(--accent);}
+  .einkauf-qty-val{font-family:var(--font-display);font-weight:700;font-size:15px;min-width:24px;text-align:center;font-variant-numeric:tabular-nums;}
+  .einkauf-res-btn{padding:6px 12px;border-radius:6px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s,background .15s;}
+  .einkauf-res-btn.unreserved{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+  .einkauf-res-btn.unreserved:hover{border-color:var(--green);color:var(--green);}
+  .einkauf-res-btn.reserved{background:rgba(62,207,142,.16);color:var(--green);border:1px solid var(--green);}
+  .einkauf-remove{padding:4px 8px;border-radius:6px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;transition:color .15s;}
+  .einkauf-remove:hover{color:var(--red);}
+  .einkauf-empty{text-align:center;padding:32px;color:var(--muted);font-size:14px;}
+
+  /* CSV EXPORT OPTIONS */
+  .export-options{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .export-select{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:8px 11px;font-size:13px;font-family:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;}
+
+  /* KASSE */
+  .kasse-result{display:flex;align-items:center;justify-content:space-between;padding:19px 20px;border-radius:var(--radius);margin-bottom:10px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-card);}
+  .kasse-result.plus{background:rgba(62,207,142,.07);border-color:var(--green);}
+  .kasse-result.minus{background:rgba(255,107,94,.07);border-color:var(--red);}
+  .kasse-result.neutral{background:var(--surface);}
+  .kasse-result-label{font-size:13px;font-weight:600;color:var(--muted);}
+  .kasse-result-value{font-family:var(--font-display);font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .kasse-result-value.plus{color:var(--green);}
+  .kasse-result-value.minus{color:var(--red);}
+  .kasse-result-value.neutral{color:var(--text);}
+
+  /* PAGAMENTOS */
+  .payment-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:8px;box-shadow:var(--shadow-card);}
+  .payment-card.paid{border-color:var(--green);background:rgba(62,207,142,.06);}
+  .payment-card.partial{border-color:var(--orange);background:rgba(245,166,35,.06);}
+  .payment-info{flex:1;}
+  .payment-name{font-weight:700;font-size:14px;}
+  .payment-detail{font-size:12px;color:var(--muted);margin-top:3px;}
+  .payment-amount{text-align:right;}
+  .payment-due{font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums;}
+  .payment-due.zero{color:var(--green);font-size:16px;}
+  .payment-paid-label{font-size:11px;color:var(--muted);}
+  .pay-btn{padding:9px 14px;border-radius:var(--radius-sm);border:none;background:var(--accent);color:#fff;font-size:12px;font-weight:700;letter-spacing:.01em;cursor:pointer;white-space:nowrap;transition:background .15s;}
+  .pay-btn:hover{background:var(--accent2);}
+  .pay-btn.paid-btn{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+  .pay-btn.paid-btn:hover{border-color:var(--red);color:var(--red);background:var(--surface2);}
+
+  /* COMPRAS MODAL */
+  .compra-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .compra-item:last-child{border-bottom:none;}
+  .compra-item-info{flex:1;font-size:13px;}
+  .compra-item-date{font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div id="public-demo-badge" style="position:fixed;left:14px;bottom:14px;z-index:99999;background:#173b35;color:#fff;padding:9px 13px;border-radius:999px;font:600 12px/1.2 system-ui;box-shadow:0 6px 24px #0003">Demo · erfundene Daten · PIN 1234 · <a style="color:inherit" href="../#snackbox">Zurück zum Portfolio</a></div>
+
+
+<!-- LOADING -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Daten werden geladen…</div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo" aria-label="SnackBox Demo"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">SnackBox</span><span class="brand-demo">DEMO</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active"     data-on-click="showView('register',event)">Erfassen</button>
+    <button class="nav-tab user-only" id="tab-mein-konto" data-on-click="showView('mein-konto',event)" style="display:none;">👤 Mein Konto</button>
+    <button class="nav-tab admin-only" data-on-click="showView('dashboard',event)">Dashboard</button>
+    <button class="nav-tab admin-only" data-on-click="showView('products',event)">Produkte</button>
+    <button class="nav-tab admin-only" data-on-click="showView('kasse',event)">💰 Kasse</button>
+    <button class="nav-tab admin-only" data-on-click="showView('zahlungen',event)">💳 Zahlungen</button>
+    <button class="nav-tab admin-only" data-on-click="showView('settings',event)">⚙ Einstellungen</button>
+    <button class="nav-tab admin-only" data-on-click="showView('einkauf',event)">🛒 Einkaufsliste</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="btn-lock" id="btn-lock" data-on-click="toggleAdmin()">
+      <span id="lock-icon">🔒</span><span id="lock-label">Admin</span>
+    </button>
+    <button class="btn-hamburger" id="btn-hamburger" data-on-click="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawer-overlay" data-on-click="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-label">Navigation</div>
+  <button class="drawer-item active" id="di-register" data-on-click="drawerNav('register')"><span class="di-icon">🧾</span> Erfassen</button>
+  <button class="drawer-item" id="di-mein-konto" data-on-click="drawerNav('mein-konto')" style="display:none;"><span class="di-icon">👤</span> Mein Konto</button>
+  <div class="drawer-divider"></div>
+  <div class="drawer-label" id="drawer-admin-label" style="display:none;">Admin</div>
+  <button class="drawer-item" id="di-dashboard" data-on-click="drawerNav('dashboard')" style="display:none;"><span class="di-icon">📊</span> Dashboard</button>
+  <button class="drawer-item" id="di-products"  data-on-click="drawerNav('products')"  style="display:none;"><span class="di-icon">📦</span> Produkte</button>
+  <button class="drawer-item" id="di-kasse"     data-on-click="drawerNav('kasse')"     style="display:none;"><span class="di-icon">💰</span> Kasse</button>
+  <button class="drawer-item" id="di-zahlungen" data-on-click="drawerNav('zahlungen')" style="display:none;"><span class="di-icon">💳</span> Zahlungen</button>
+  <button class="drawer-item" id="di-settings"  data-on-click="drawerNav('settings')"  style="display:none;"><span class="di-icon">⚙️</span> Einstellungen</button>
+  <button class="drawer-item" id="di-einkauf" data-on-click="drawerNav('einkauf')" style="display:none;"><span class="di-icon">🛒</span> Einkaufsliste</button>
+  <button class="drawer-logout" id="drawer-logout" data-on-click="logoutAdmin()" style="display:none;">🚪 Admin abmelden</button>
+</div>
+
+<!-- VIEWS -->
+<div class="view active" id="view-register">
+  <div class="register-header">
+    <span class="emoji">🍫</span>
+    <h1>Was haben Sie heute konsumiert?</h1>
+    <p>Wählen Sie Ihren Namen und das Produkt</p>
+  </div>
+  <div class="step active" id="step-1">
+    <div class="step-title">1. Wer sind Sie?</div>
+    <div class="name-grid" id="name-grid"></div>
+  </div>
+  <div class="step" id="step-2">
+    <div class="step-title">2. Was haben Sie konsumiert?</div>
+    <div class="cat-filter">
+      <button class="cat-btn active" data-on-click="filterCat('all',this)">Alle</button>
+      <button class="cat-btn" data-on-click="filterCat('snack',this)">🍫 Snacks</button>
+      <button class="cat-btn" data-on-click="filterCat('drink',this)">🥤 Getränke</button>
+    </div>
+    <div class="product-grid" id="product-grid"></div>
+    <div class="btn-row"><button class="btn btn-secondary" data-on-click="goStep(1)">← Zurück</button></div>
+  </div>
+  <div class="step" id="step-3">
+    <div class="step-title">3. Konsum bestätigen</div>
+    <div class="confirm-box">
+      <div class="confirm-row"><span class="confirm-label">Person</span><span class="confirm-value" id="confirm-name">—</span></div>
+      <div class="confirm-row"><span class="confirm-label">Produkt</span><span class="confirm-value" id="confirm-product">—</span></div>
+      <div class="confirm-row">
+        <span class="confirm-label">Anzahl</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button data-on-click="changeQty(-1)" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;">−</button>
+          <span id="confirm-qty" style="font-weight:700;font-size:18px;min-width:24px;text-align:center;">1</span>
+          <button data-on-click="changeQty(1)" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+        </div>
+      </div>
+      <div class="confirm-row"><span class="confirm-label">Betrag</span><span class="confirm-value price" id="confirm-price">—</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-on-click="goStep(2)">← Zurück</button>
+      <button class="btn btn-primary" data-on-click="confirmConsumption()">✓ Bestätigen</button>
+    </div>
+  </div>
+  <div class="step" id="step-4">
+    <div class="success-screen">
+      <span class="icon">✅</span>
+      <h2>Erfolgreich gespeichert!</h2>
+      <p id="success-msg">Konsum gespeichert.</p>
+      <button class="btn btn-primary" data-on-click="continueRegister()">Weiteren erfassen</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="view" id="view-mein-konto">
+  <div class="register-header" style="margin-bottom:20px;">
+    <span class="emoji">👤</span>
+    <h1 id="mein-konto-title">Mein Konto</h1>
+    <p id="mein-konto-sub">Ihre Konsumationen diesen Monat</p>
+  </div>
+  <div class="kpi-grid" style="margin-bottom:24px;">
+    <div class="kpi-card"><div class="kpi-label">Mein Total</div><div class="kpi-value accent" id="mk-total">0.00 Fr</div><div class="kpi-sub">diesen Monat</div></div>
+    <div class="kpi-card"><div class="kpi-label">Einträge</div><div class="kpi-value" id="mk-count">0</div><div class="kpi-sub">diesen Monat</div></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Datum/Zeit</th><th>Produkt</th><th>Anz.</th><th>Betrag</th><th></th></tr></thead>
+      <tbody id="mk-records"></tbody>
+    </table>
+  </div>
+  <div style="margin-top:20px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div>
+      <strong style="font-size:14px;">Nicht Sie?</strong>
+      <p style="color:var(--muted);font-size:12px;margin-top:4px;">Gerät zurücksetzen und anderen Namen wählen.</p>
+    </div>
+    <button class="btn btn-secondary btn-sm" data-on-click="resetUserIdentity()">Gerät zurücksetzen</button>
+  </div>
+</div>
+
+<div class="view" id="view-dashboard">
+  <div class="section-title">Dashboard <span class="badge" id="dash-month-badge">—</span></div>
+  <div id="stock-alerts-dash"></div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Monatsgesamt</div><div class="kpi-value accent" id="kpi-total">0.00 Fr</div><div class="kpi-sub">an Konsumationen</div></div>
+    <div class="kpi-card"><div class="kpi-label">Einträge</div><div class="kpi-value" id="kpi-count">0</div><div class="kpi-sub">diesen Monat</div></div>
+    <div class="kpi-card"><div class="kpi-label">Personen</div><div class="kpi-value" id="kpi-people">0</div><div class="kpi-sub">mit Konsumationen</div></div>
+    <div class="kpi-card"><div class="kpi-label">Ø pro Person</div><div class="kpi-value green" id="kpi-avg">0.00 Fr</div><div class="kpi-sub">diesen Monat</div></div>
+    <div class="kpi-card"><div class="kpi-label">Lageralarme</div><div class="kpi-value red" id="kpi-alerts">0</div><div class="kpi-sub">Produkte nachfüllen</div></div>
+  </div>
+  <div class="filter-row">
+    <select id="dash-month-filter" data-on-change="renderDashboard()"></select>
+    <select id="dash-person-filter" data-on-change="renderDashboard()"><option value="all">Alle Personen</option></select>
+  </div>
+  <div class="section-title" style="font-size:14px;margin-bottom:12px;">Pro Person</div>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Einträge</th><th>Zu bezahlen</th></tr></thead><tbody id="table-by-person"></tbody></table></div>
+  <div class="section-title" style="font-size:14px;margin-bottom:12px;margin-top:20px;">Detaillierte Einträge</div>
+  <div class="table-wrap"><table><thead><tr><th>Datum/Zeit</th><th>Person</th><th>Produkt</th><th>Anz.</th><th>Betrag</th><th></th></tr></thead><tbody id="table-records"></tbody></table></div>
+  <div class="storniert-section" id="storniert-section"></div>
+  <div class="close-month-box">
+    <div><strong>Export</strong><p>CSV-Export für Abrechnung. Wählen Sie Zeitraum und Person.</p></div>
+    <div class="export-options">
+      <select id="export-period" class="export-select">
+        <option value="month">Ganzer Monat</option>
+        <option value="week1">Woche 1 (1–7)</option>
+        <option value="week2">Woche 2 (8–14)</option>
+        <option value="week3">Woche 3 (15–21)</option>
+        <option value="week4">Woche 4 (ab 22.)</option>
+      </select>
+      <select id="export-person" class="export-select">
+        <option value="all">Alle Personen</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" data-on-click="exportCSV()">⬇ CSV exportieren</button>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="view-products">
+  <div class="section-title">Produktverwaltung</div>
+  <div id="stock-alerts-prod"></div>
+  <div class="btn-row" style="margin-bottom:18px;"><button class="btn btn-primary btn-sm" data-on-click="openProductModal()">+ Produkt hinzufügen</button></div>
+  <div class="section-title" style="font-size:13px;color:var(--muted);margin-bottom:10px;">🍫 SNACKS</div>
+  <div class="product-admin-grid" id="admin-snacks"></div>
+  <div class="divider"></div>
+  <div class="section-title" style="font-size:13px;color:var(--muted);margin-bottom:10px;">🥤 GETRÄNKE</div>
+  <div class="product-admin-grid" id="admin-drinks"></div>
+  <div class="divider"></div>
+  <div class="section-title" style="font-size:13px;color:var(--muted);margin-bottom:10px;">👥 PERSONEN</div>
+  <div class="name-grid" id="admin-names" style="margin-bottom:14px;"></div>
+  <div class="btn-row"><button class="btn btn-secondary btn-sm" data-on-click="openNameModal()">+ Person hinzufügen</button></div>
+  <div class="divider"></div>
+  <div class="section-title" style="font-size:13px;color:var(--muted);margin-bottom:10px;">📦 INAKTIVE PRODUKTE</div>
+  <div class="product-admin-grid" id="admin-inactive-products"></div>
+</div>
+
+
+<!-- EINKAUFSLISTE VIEW -->
+<div class="view" id="view-einkauf">
+  <div class="section-title">🛒 Einkaufsliste
+    <button class="btn btn-secondary btn-sm" data-on-click="refreshEinkauf()" style="margin-left:auto;">↻ Aktualisieren</button>
+  </div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Produkte mit tiefem Lagerstand. Bearbeite die Mengen und markiere als reserviert.</p>
+  <div id="einkauf-list"></div>
+  <div class="btn-row" style="margin-top:16px;">
+    <button class="btn btn-primary btn-sm" data-on-click="saveEinkaufList()">💾 Speichern</button>
+    <button class="btn btn-secondary btn-sm" data-on-click="addEinkaufManual()">+ Manuell hinzufügen</button>
+  </div>
+</div>
+
+<div class="view" id="view-settings">
+  <div class="section-title">⚙ Einstellungen</div>
+  <div class="settings-section">
+    <h3>🔐 Admin-PIN ändern</h3>
+    <p>Ändere den PIN für den Admin-Bereich. Aktuell 4-stellig.</p>
+    <div class="form-group"><label>Aktueller PIN</label><input type="password" id="pin-current" placeholder="••••"></div>
+    <div class="form-group"><label>Neuer PIN</label><input type="password" id="pin-new" placeholder="••••"></div>
+    <div class="form-group"><label>PIN bestätigen</label><input type="password" id="pin-confirm" placeholder="••••"></div>
+    <div id="pin-change-msg" style="font-size:12px;margin-bottom:10px;min-height:16px;"></div>
+    <button class="btn btn-primary btn-sm" data-on-click="changePin()">PIN speichern</button>
+  </div>
+  <div class="settings-section">
+    <h3>📦 Lager-Schwellwert</h3>
+    <p>Ab welcher Menge soll ein Produkt als «tiefer Lagerstand» markiert werden?</p>
+    <div class="form-group"><label>Warnschwelle (Stück)</label><input type="number" id="stock-threshold-input" min="1" max="20" style="max-width:110px;"></div>
+    <button class="btn btn-primary btn-sm" data-on-click="saveThreshold()">Speichern</button>
+  </div>
+  <div class="settings-section">
+    <h3>🧪 Öffentliche Demo</h3>
+    <p>Diese Version arbeitet nur mit fiktiven Daten im Browser. Änderungen werden beim Neuladen zurückgesetzt.</p>
+  </div>
+  <div class="settings-section">
+    <h3>🚪 Admin-Sitzung beenden</h3>
+    <p>Meldet Sie als Admin ab.</p>
+    <button class="btn btn-secondary btn-sm" data-on-click="logoutAdmin()">Admin abmelden</button>
+  </div>
+</div>
+
+<!-- KASSE VIEW -->
+<div class="view" id="view-kasse">
+  <div class="section-title">💰 Kasse <span class="badge" id="kasse-month-badge">—</span></div>
+  <div class="filter-row">
+    <select id="kasse-month-filter" data-on-change="renderKasse()"></select>
+  </div>
+
+  <div class="section-title" style="font-size:14px;margin-bottom:12px;">Ergebnis</div>
+  <div id="kasse-result-box"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;" id="kasse-kpis"></div>
+
+  <div class="section-title" style="font-size:14px;margin-bottom:12px;margin-top:4px;">Einnahmen: bezahlte Konsumationen</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Person</th><th>Betrag</th><th>Methode</th><th>Datum</th></tr></thead>
+    <tbody id="kasse-payments-table"></tbody>
+  </table></div>
+
+  <div class="section-title" style="font-size:14px;margin-bottom:12px;margin-top:20px;">Ausgaben: Einkäufe</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Beschreibung</th><th>Betrag</th><th>Datum</th></tr></thead>
+    <tbody id="kasse-purchases-table"></tbody>
+  </table></div>
+  <div class="btn-row" style="margin-top:12px;">
+    <button class="btn btn-secondary btn-sm" data-on-click="openCompraModal()">+ Einkauf erfassen</button>
+    <button class="btn btn-secondary btn-sm" data-on-click="openFundoModal()">💰 Kassenfonds anpassen</button>
+  </div>
+</div>
+
+<!-- ZAHLUNGEN VIEW -->
+<div class="view" id="view-zahlungen">
+  <div class="section-title">💳 Zahlungen <span class="badge" id="zahl-month-badge">—</span></div>
+  <div class="filter-row">
+    <select id="zahl-month-filter" data-on-change="renderZahlungen()"></select>
+  </div>
+  <div class="kpi-grid" style="margin-bottom:20px;">
+    <div class="kpi-card"><div class="kpi-label">Ausstehend</div><div class="kpi-value red" id="zahl-kpi-pending">0.00 Fr</div><div class="kpi-sub">noch nicht bezahlt</div></div>
+    <div class="kpi-card"><div class="kpi-label">Erhalten</div><div class="kpi-value green" id="zahl-kpi-received">0.00 Fr</div><div class="kpi-sub">bereits bezahlt</div></div>
+    <div class="kpi-card"><div class="kpi-label">Gesamt</div><div class="kpi-value accent" id="zahl-kpi-total">0.00 Fr</div><div class="kpi-sub">fällig diesen Monat</div></div>
+  </div>
+  <div id="zahlungen-list"></div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="modal-overlay hidden" id="modal-pin">
+  <div class="modal">
+    <div class="pin-screen">
+      <span class="pin-icon">🔐</span>
+      <h2>Admin-Zugang</h2>
+      <p>Geben Sie Ihren PIN ein.</p>
+      <div class="pin-input-wrap">
+  <input class="pin-digit" id="pin-d1" type="password" placeholder="PIN" style="width:160px;font-size:20px;text-align:center;letter-spacing:.3em;">
+</div>
+      <button class="btn btn-primary btn-sm" style="margin-bottom:12px;" data-on-click="pinSubmit()">Bestätigen</button>
+      <div class="pin-error" id="pin-error"></div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-secondary btn-sm" data-on-click="closeModal('modal-pin')">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay hidden" id="modal-product">
+  <div class="modal">
+    <h3 id="modal-product-title">Produkt hinzufügen</h3><div class="modal-sub" id="modal-product-sub"></div>
+    <div class="form-group"><label>Produktname</label><input type="text" id="input-product-name" placeholder="z.B. Red Bull"></div>
+    <div class="form-group"><label>Kategorie</label><select id="input-product-cat"><option value="snack">🍫 Snack</option><option value="drink">🥤 Getränk</option></select></div>
+    <div class="form-group"><label>Verkaufspreis (Fr)</label><input type="number" id="input-product-price" placeholder="1.50" step="0.10" min="0"></div>
+    <div class="form-group"><label>Einkaufspreis (Fr)</label><input type="number" id="input-product-cost" placeholder="0.80" step="0.05" min="0" style="border-color:rgba(91,156,246,.4);"></div>
+    <div class="form-group"><label>Lagerbestand (Stück)</label><input type="number" id="input-product-stock" placeholder="10" min="0"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-on-click="closeModal('modal-product')">Abbrechen</button>
+      <button class="btn btn-primary" data-on-click="saveProduct()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAME MODAL -->
+<div class="modal-overlay hidden" id="modal-name">
+  <div class="modal">
+    <h3>Person hinzufügen</h3><div class="modal-sub"></div>
+    <div class="form-group"><label>Name</label><input type="text" id="input-name" placeholder="z.B. Hans Müller" autocomplete="off"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-on-click="closeModal('modal-name')">Abbrechen</button>
+      <button class="btn btn-primary" data-on-click="saveName()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL COMPRA (Kasse) -->
+<div class="modal-overlay hidden" id="modal-compra">
+  <div class="modal">
+    <h3>Einkauf erfassen</h3>
+    <div class="modal-sub">Ausgabe für Snack- und Getränkeeinkauf</div>
+    <div class="form-group"><label>Beschreibung</label><input type="text" id="input-compra-desc" placeholder="z.B. Migros Einkauf Mai"></div>
+    <div class="form-group"><label>Betrag (Fr)</label><input type="number" id="input-compra-valor" placeholder="45.60" step="0.05" min="0"></div>
+    <div class="form-group"><label>Datum</label><input type="date" id="input-compra-data"></div>
+    <div class="form-group"><label>Notiz (optional)</label><input type="text" id="input-compra-nota" placeholder="z.B. Quittung Nr. 123"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-on-click="closeModal('modal-compra')">Abbrechen</button>
+      <button class="btn btn-primary" data-on-click="saveCompra()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FUNDO DE CAIXA -->
+<div class="modal-overlay hidden" id="modal-fundo">
+  <div class="modal">
+    <h3>Kassenfonds anpassen</h3>
+    <div class="modal-sub">Startkapital oder manuelle Korrektur der Kasse</div>
+    <div class="form-group"><label>Typ</label>
+      <select id="input-fundo-tipo">
+        <option value="ajuste">Korrektur</option>
+        <option value="inicial">Startkapital</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Betrag (Fr), negativ für Entnahme</label><input type="number" id="input-fundo-valor" placeholder="100.00" step="0.05"></div>
+    <div class="form-group"><label>Notiz (optional)</label><input type="text" id="input-fundo-nota" placeholder="z.B. Anfangskapital Juni"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-on-click="closeModal('modal-fundo')">Abbrechen</button>
+      <button class="btn btn-primary" data-on-click="saveFundo()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR COMPRA (Einkaufsliste) -->
+<div class="modal-overlay hidden" id="modal-confirm-purchase">
+  <div class="modal">
+    <h3 id="modal-confirm-purchase-title">Einkauf bestätigen</h3>
+    <div class="modal-sub" id="modal-confirm-purchase-sub"></div>
+    <div class="form-group"><label>Tatsächlich bezahlter Betrag (Fr)</label><input type="number" id="input-confpur-valor" step="0.05" min="0"></div>
+    <div class="form-group"><label>Datum</label><input type="date" id="input-confpur-data"></div>
+    <div class="form-group"><label>Notiz (optional)</label><input type="text" id="input-confpur-nota" placeholder="z.B. Quittung Nr. 123"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-on-click="closeModal('modal-confirm-purchase')">Abbrechen</button>
+      <button class="btn btn-primary" data-on-click="saveConfirmPurchase()">Bestätigen und Lager aktualisieren</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DESACTIVAR / SUBSTITUIR PRODUTO -->
+<div class="modal-overlay hidden" id="modal-deactivate">
+  <div class="modal">
+    <h3 id="modal-deactivate-title">Produkt ersetzen</h3>
+    <div class="modal-sub">Das Produkt wird deaktiviert (Verlauf bleibt erhalten) und kann optional sofort durch ein neues ersetzt werden.</div>
+    <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+      <input type="checkbox" id="input-replace-create" data-on-change="toggleReplaceFields()" style="width:auto;">
+      <label style="margin:0;">Sofort durch neues Produkt ersetzen</label>
+    </div>
+    <div id="replace-new-fields" style="display:none;">
+      <div class="form-group"><label>Neuer Produktname</label><input type="text" id="input-replace-name" placeholder="z.B. neue Chips-Sorte"></div>
+      <div class="form-group"><label>Verkaufspreis (Fr)</label><input type="number" id="input-replace-price" step="0.10"></div>
+      <div class="form-group"><label>Einkaufspreis (Fr)</label><input type="number" id="input-replace-cost" step="0.05"></div>
+      <div class="form-group"><label>Lagerbestand (Stück)</label><input type="number" id="input-replace-stock"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-on-click="closeModal('modal-deactivate')">Abbrechen</button>
+      <button class="btn btn-primary" data-on-click="confirmDeactivate()">Bestätigen</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ZAHLUNG -->
+<div class="modal-overlay hidden" id="modal-zahlung">
+  <div class="modal">
+    <h3 id="modal-zahlung-title">Zahlung erfassen</h3>
+    <div class="modal-sub" id="modal-zahlung-sub"></div>
+    <div class="form-group"><label>Bezahlter Betrag (Fr)</label><input type="number" id="input-zahl-valor" step="0.05" min="0"></div>
+    <div class="form-group"><label>Zahlungsmethode</label>
+      <select id="input-zahl-methode">
+        <option value="twint">Twint</option>
+        <option value="bar">Bar</option>
+        <option value="transfer">Überweisung</option>
+        <option value="andere">Andere</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Notiz (optional)</label><input type="text" id="input-zahl-nota" placeholder="z.B. Twint-Referenz"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-on-click="closeModal('modal-zahlung')">Abbrechen</button>
+      <button class="btn btn-primary" data-on-click="saveZahlung()">Bestätigen</button>
+    </div>
+  </div>
+</div>
+
+<script src="acoes.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
