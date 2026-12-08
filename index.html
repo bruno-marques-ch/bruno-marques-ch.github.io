@@ -161,6 +161,18 @@
     .gnav { padding: 0 var(--pad); }
     .gnav button { display: none; }
   }
+  /* Bild gross ansehen */
+  dialog.zoom { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 94vh; overflow: visible; }
+  dialog.zoom::backdrop { background: rgba(10, 18, 28, .86); }
+  html:has(dialog.zoom[open]) { overflow: hidden; }
+  dialog.zoom img { display: block; max-width: 94vw; max-height: 84vh; width: auto; height: auto; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  dialog.zoom p { margin: 10px 0 0; color: #e6edf3; font-size: .92rem; max-width: 70ch; }
+  dialog.zoom .close {
+    position: fixed; top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 50%;
+    border: 2px solid #fff; background: rgba(10, 18, 28, .7); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer;
+  }
+  dialog.zoom .close:hover { background: #fff; color: var(--navy); }
+  dialog.zoom .close:focus-visible { outline-color: #7fc4ef; }
 </style>
 </head>
 <body>
@@ -354,7 +366,38 @@
   </div>
 </footer>
 
+<dialog class="zoom" aria-label="Bild gross ansehen">
+  <button type="button" class="close" aria-label="Schliessen">×</button>
+  <img alt="">
+  <p></p>
+</dialog>
+
 <script>
+  // Bild gross ansehen: öffnet über der Seite, schliessen mit ×, Esc oder Klick daneben.
+  (function () {
+    var dialog = document.querySelector('dialog.zoom');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    var big = dialog.querySelector('img');
+    var caption = dialog.querySelector('p');
+    var closeBtn = dialog.querySelector('.close');
+    document.querySelectorAll('.slide a').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var img = link.querySelector('img');
+        var fig = link.closest('figure');
+        var cap = fig && fig.querySelector('figcaption');
+        big.src = link.getAttribute('href');
+        big.alt = img ? img.alt : '';
+        caption.textContent = cap ? cap.textContent : '';
+        dialog.showModal();
+        closeBtn.focus();
+      });
+    });
+    closeBtn.addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', function () { big.removeAttribute('src'); });
+  })();
+
   // Galerie: Zähler und Pfeile. Ohne JavaScript bleibt die Galerie wischbar.
   document.documentElement.classList.add('js');
   document.querySelectorAll('.gallery').forEach(function (gallery) {
